@@ -10,8 +10,8 @@
 #' @param fill Character. Bar fill color. Defaults to `"#7BB0D1"`.
 #' @param width Numeric. Bar width (0--1). Defaults to `0.5`.
 #' @param sep Character. Separator for multi-value cells. Defaults to `"\r\n"`.
-#' @param studlabs Logical. If `TRUE`, draws study ID labels on bars using
-#'   [ggfittext::geom_bar_text()]. Defaults to `FALSE`.
+#' @param studlabs Logical. If `TRUE`, draws study ID labels inside the bars,
+#'   wrapping and shrinking each label to fit. Defaults to `FALSE`.
 #' @param study_id Column containing study identifiers (quoted or unquoted).
 #'   Defaults to `StudyID`.
 #' @param label_space Numeric. Multiplier for x-axis headroom to fit labels.
@@ -40,7 +40,6 @@
 #' @importFrom ggplot2 ggplot aes geom_point geom_bar scale_x_continuous
 #'   theme element_text element_blank element_rect margin labs
 #'   coord_cartesian position_nudge rel
-#' @importFrom ggtext geom_richtext
 #' @export
 reviewBar <- function(data, col, fill = "#7BB0D1", width = 0.6,
                       sep = "\r\n", studlabs = FALSE,
@@ -69,8 +68,6 @@ reviewBar <- function(data, col, fill = "#7BB0D1", width = 0.6,
   n_cats <- nrow(summary_data)
   # A single ColorBrewer palette name expands to one colour per bar
   fill <- resolve_palette(fill, n_cats)
-  label_size <- base_size / ggplot2::.pt
-  circle_size <- base_size * 0.6 * min(1, 8 / n_cats)
   margin_r <- base_size * 1.5
 
   use_scale <- length(fill) > 1
@@ -78,10 +75,12 @@ reviewBar <- function(data, col, fill = "#7BB0D1", width = 0.6,
   p <- ggplot2::ggplot(summary_data, ggplot2::aes(
     y = !!col_sym, x = .data$Frequency
   )) +
-    ggplot2::geom_point(
-      ggplot2::aes(x = .data$Frequency),
-      size = circle_size, color = "#EAEAEA",
-      position = ggplot2::position_nudge(x = -0.02)
+    # End-cap ball (sized to the bar) plus the count/percentage label. Drawn
+    # first so the bar covers the ball's inner half, leaving a rounded cap.
+    geom_bar_endcap(
+      ggplot2::aes(label = .data$label),
+      bar_width = width, fontsize = base_size, colour = "black",
+      gap_pt = base_size * 0.45
     )
 
   if (use_scale) {
@@ -95,11 +94,6 @@ reviewBar <- function(data, col, fill = "#7BB0D1", width = 0.6,
   }
 
   p <- p +
-    ggtext::geom_richtext(
-      ggplot2::aes(label = .data$label),
-      hjust = -0.1, size = label_size, color = NA, fill = "transparent",
-      text.colour = "black"
-    ) +
     ggplot2::scale_x_continuous(
       expand = c(0, 0), limits = c(0, max_x), n.breaks = 7
     ) +
@@ -115,18 +109,28 @@ reviewBar <- function(data, col, fill = "#7BB0D1", width = 0.6,
     ggplot2::coord_cartesian(clip = "on")
 
   if (isTRUE(studlabs)) {
-    p <- p +
-      ggfittext::geom_bar_text(
-        ggplot2::aes(label = .data$Studies),
-        reflow = TRUE,
-        outside = TRUE,
-        place = "left",
-        colour = "black",
-        min.size = 0,
-        size = base_size * 0.7,
-        padding.x = grid::unit(base_size * 0.04, "mm"),
-        padding.y = grid::unit(base_size * 0.25, "mm")
-      )
+    # Give the labels the real bar colour so their text contrasts against it:
+    # with a palette, reuse the same fill scale as the bars; with a single
+    # colour, pass it as a constant.
+    if (use_scale) {
+      p <- p +
+        geom_fit_bar_text(
+          ggplot2::aes(label = .data$Studies, fill = !!col_sym),
+          reflow = TRUE, colour = "black", min.size = 0,
+          size = base_size * 0.7,
+          padding.x = grid::unit(base_size * 0.04, "mm"),
+          padding.y = grid::unit(base_size * 0.25, "mm")
+        )
+    } else {
+      p <- p +
+        geom_fit_bar_text(
+          ggplot2::aes(label = .data$Studies),
+          fill = fill, reflow = TRUE, colour = "black", min.size = 0,
+          size = base_size * 0.7,
+          padding.x = grid::unit(base_size * 0.04, "mm"),
+          padding.y = grid::unit(base_size * 0.25, "mm")
+        )
+    }
   }
 
   p

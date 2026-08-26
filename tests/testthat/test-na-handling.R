@@ -157,6 +157,7 @@ test_that("reviewBar works with NAs kept", {
 })
 
 test_that("reviewTable works with NAs", {
+  skip_if_not_installed("gt")
   tbl <- reviewTable(df_na, Design, na.rm = FALSE)
   expect_s3_class(tbl, "gt_tbl")
 })
@@ -313,6 +314,7 @@ test_that("all na.rm/na_in_percent/na_last combos work in reviewPie", {
 })
 
 test_that("all na.rm/na_in_percent/na_last combos work in reviewTable", {
+  skip_if_not_installed("gt")
   combos <- expand.grid(na.rm = c(TRUE, FALSE), na_last = c(TRUE, FALSE),
                         na_in_percent = c(TRUE, FALSE))
   for (i in seq_len(nrow(combos))) {

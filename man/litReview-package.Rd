@@ -24,6 +24,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item Sonsoles López-Pernas \email{sonsoles.lopez@uef.fi} [copyright holder]
   \item Kamila Misiejuk
   \item Mohammed Saqr
 }

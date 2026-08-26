@@ -74,6 +74,7 @@ test_that("reviewBar label_space parameter works", {
 })
 
 test_that("reviewTable returns a gt table", {
+  skip_if_not_installed("gt")
   df <- data.frame(
     StudyID = c("S1", "S2", "S3"),
     Design = c("RCT", "Cohort", "RCT"),
@@ -85,6 +86,7 @@ test_that("reviewTable returns a gt table", {
 })
 
 test_that("reviewTable uses custom separator", {
+  skip_if_not_installed("gt")
   df <- data.frame(
     StudyID = c("S1", "S2"),
     Tags = c("A; B", "B; C"),
@@ -96,6 +98,7 @@ test_that("reviewTable uses custom separator", {
 })
 
 test_that("reviewTable formats Percent with % symbol", {
+  skip_if_not_installed("gt")
   df <- data.frame(
     StudyID = c("S1", "S2"),
     Design = c("RCT", "Cohort"),

@@ -75,6 +75,9 @@ reviewOverlap <- function(data, col1, col2, sep = "\r\n", fill = "#7BB0D1",
                        .groups = "drop")
     counts <- dplyr::left_join(counts, study_labels,
                                by = c(col1_name, col2_name))
+    # Wrap the comma-separated study list onto multiple lines so it stays
+    # within the tile. strwrap() breaks at the spaces after each comma.
+    counts$Studies <- wrap_labels(label_wrap)(counts$Studies)
   }
 
   tile_lw <- base_size / 15

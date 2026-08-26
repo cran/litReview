@@ -122,10 +122,10 @@ reviewAlluvial <- function(data, cols, sep = "\r\n", study_id = StudyID,
       curve_type = "sine", aes.flow = "backward"
     ) +
     ggalluvial::geom_stratum(width = stratum_width, color = "white") +
-    ggtext::geom_richtext(
+    geom_rich_label(
       stat = ggalluvial::StatStratum, fill = "white",
       ggplot2::aes(label = .data$stratum_label),
-      size = label_size, color = NA, text.colour = "black",
+      size = label_size, text.colour = "black",
       lineheight = if (labels == "none") 1 else 0.9
     ) +
     ggplot2::scale_fill_manual(values = colors) +

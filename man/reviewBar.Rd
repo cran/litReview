@@ -32,8 +32,8 @@ named by \code{col}.}
 
 \item{sep}{Character. Separator for multi-value cells. Defaults to \code{"\\r\\n"}.}
 
-\item{studlabs}{Logical. If \code{TRUE}, draws study ID labels on bars using
-\code{\link[ggfittext:geom_fit_text]{ggfittext::geom_bar_text()}}. Defaults to \code{FALSE}.}
+\item{studlabs}{Logical. If \code{TRUE}, draws study ID labels inside the bars,
+wrapping and shrinking each label to fit. Defaults to \code{FALSE}.}
 
 \item{study_id}{Column containing study identifiers (quoted or unquoted).
 Defaults to \code{StudyID}.}

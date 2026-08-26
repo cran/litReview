@@ -62,7 +62,9 @@ df <- data.frame(
   Design = c("RCT", "Cohort", "RCT", "Case-control"),
   stringsAsFactors = FALSE
 )
-reviewTable(df, Design)
-reviewTable(df, Design, latex = TRUE, cite = TRUE)
+if (requireNamespace("gt", quietly = TRUE)) {
+  reviewTable(df, Design)
+  reviewTable(df, Design, latex = TRUE, cite = TRUE)
+}
 
 }

@@ -6,12 +6,13 @@ library(litReview)
 has_ggalluvial <- requireNamespace("ggalluvial", quietly = TRUE)
 has_treemapify <- requireNamespace("treemapify", quietly = TRUE)
 has_maps       <- requireNamespace("maps",       quietly = TRUE)
-has_ggfittext  <- requireNamespace("ggfittext",  quietly = TRUE)
 has_ggupset    <- requireNamespace("ggupset",    quietly = TRUE)
 has_rio        <- requireNamespace("rio",         quietly = TRUE)
+has_gt         <- requireNamespace("gt",          quietly = TRUE)
 
 plot_choices <- c("Bar", "Stacked", "Histogram", "Waffle", "Pie/Donut",
-                  "Overlap", "Trend", "Matrix", "Tree", "Table")
+                  "Overlap", "Trend", "Matrix", "Tree")
+if (has_gt)         plot_choices <- c(plot_choices, "Table")
 if (has_maps)       plot_choices <- c(plot_choices, "Map")
 if (has_ggalluvial) plot_choices <- c(plot_choices, "Alluvial")
 if (has_treemapify) plot_choices <- c(plot_choices, "Treemap")
@@ -75,7 +76,7 @@ build_plot_from_params <- function(df, p) {
   switch(typ,
     "Bar" = {
       fill <- if (identical(p$fill_bar, "custom")) p$fill_bar_custom else (p$fill_bar %||% "#7BB0D1")
-      sl <- if (has_ggfittext) isTRUE(p$studlabs_bar) else FALSE
+      sl <- isTRUE(p$studlabs_bar)
       rlang::inject(reviewBar(df, !!rlang::sym(p$col), fill = fill,
         width = p$bar_width %||% 0.6, sep = sep, studlabs = sl, study_id = !!sid,
         label_space = p$label_space %||% 1.6, base_size = bs, na.rm = na_rm,
@@ -316,7 +317,8 @@ ui <- page_sidebar(
               sprintf('<rect x="21" y="2" width="7" height="6" fill="%s"/>', pal[2]),
               '<line x1="1" y1="27" x2="30" y2="27" stroke="#999" stroke-width="0.5"/>')),
             # Table: rows and columns
-            pt_btn("pt_Table", "Table", s(
+            if ("Table" %in% plot_choices)
+              pt_btn("pt_Table", "Table", s(
               '<rect x="2" y="2" width="28" height="5" rx="1" fill="#ddd"/>',
               '<line x1="2" y1="10" x2="30" y2="10" stroke="#ccc" stroke-width="0.5"/>',
               '<line x1="2" y1="15" x2="30" y2="15" stroke="#ccc" stroke-width="0.5"/>',
@@ -444,7 +446,7 @@ ui <- page_sidebar(
         conditionalPanel("input.plot_type === 'Bar'",
           sliderInput("bar_width", "Bar width", 0.1, 1, 0.6, 0.05),
           sliderInput("label_space", "Label space", 1, 3, 1.6, 0.1),
-          if (has_ggfittext) checkboxInput("studlabs_bar", "Show study labels", FALSE)),
+          checkboxInput("studlabs_bar", "Show study labels", FALSE)),
         conditionalPanel("input.plot_type === 'Histogram'",
           selectInput("fill_by_hist", "Stack by (optional)", choices = NULL),
           numericInput("bins_hist", "Number of bins", value = 30, min = 2, max = 200, step = 1),
@@ -776,8 +778,7 @@ server <- function(input, output, session) {
     updateTextInput(session, "fill_bar_custom", value = p$fill_bar_custom %||% "#7BB0D1")
     updateSliderInput(session, "bar_width", value = p$bar_width %||% 0.6)
     updateSliderInput(session, "label_space", value = p$label_space %||% 1.6)
-    if (has_ggfittext)
-      updateCheckboxInput(session, "studlabs_bar", value = p$studlabs_bar %||% FALSE)
+    updateCheckboxInput(session, "studlabs_bar", value = p$studlabs_bar %||% FALSE)
     updateCheckboxInput(session, "donut", value = p$donut %||% TRUE)
     updateNumericInput(session, "ncol_waffle", value = p$ncol_waffle %||% 5)
     updateSelectInput(session, "fill_overlap", selected = p$fill_overlap)
@@ -827,7 +828,7 @@ server <- function(input, output, session) {
         "Bar" = {
           req(input$col)
           fill <- if (identical(input$fill_bar, "custom")) input$fill_bar_custom else input$fill_bar
-          sl <- if (has_ggfittext) isTRUE(input$studlabs_bar) else FALSE
+          sl <- isTRUE(input$studlabs_bar)
           rlang::inject(reviewBar(df, !!rlang::sym(input$col), fill = fill,
             width = input$bar_width, sep = sep, studlabs = sl, study_id = !!sid,
             label_space = input$label_space, base_size = bs, na.rm = na_rm,

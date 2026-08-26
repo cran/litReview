@@ -8,8 +8,8 @@ knitr::opts_chunk$set(
 has_ggalluvial <- requireNamespace("ggalluvial", quietly = TRUE)
 has_treemapify <- requireNamespace("treemapify", quietly = TRUE)
 has_maps       <- requireNamespace("maps", quietly = TRUE)
-has_ggfittext  <- requireNamespace("ggfittext", quietly = TRUE)
 has_ggupset    <- requireNamespace("ggupset", quietly = TRUE)
+has_gt         <- requireNamespace("gt", quietly = TRUE)
 
 ## ----setup--------------------------------------------------------------------
 library(litReview)
@@ -24,7 +24,7 @@ library(ggplot2)
 reviewBar(studies, Design, fill = "#59a14f") +
   labs(title = "Study Designs", subtitle = "n = 12 studies")
 
-## ----bar-studlabs, fig.height = 6, eval = has_ggfittext-----------------------
+## ----bar-studlabs, fig.height = 6---------------------------------------------
 reviewBar(studies, Design, fill = PALETTE[2], studlabs = TRUE)
 
 ## ----bar-outcome, fig.height=3------------------------------------------------
@@ -98,7 +98,7 @@ reviewTrend(studies, Design, labels = "studies")
 ## ----map, fig.width = 10, fig.height = 5, eval = has_maps---------------------
 reviewMap(studies)
 
-## ----table-design-------------------------------------------------------------
+## ----table-design, eval = has_gt----------------------------------------------
 reviewTable(studies, Design)
 
 ## ----na-data------------------------------------------------------------------

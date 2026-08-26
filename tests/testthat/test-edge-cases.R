@@ -73,7 +73,8 @@ test_that("validate_inputs rejects missing column and shows available names", {
   expect_error(reviewOverlap(df_basic, Design, Zzzz), "Available columns")
   expect_error(reviewOverlap(df_basic, Zzzz, Design), "Available columns")
   expect_error(reviewTrend(df_basic, Zzzz), "Available columns")
-  expect_error(reviewTable(df_basic, Zzzz), "Available columns")
+  if (requireNamespace("gt", quietly = TRUE))
+    expect_error(reviewTable(df_basic, Zzzz), "Available columns")
 })
 
 test_that("reviewTrend errors on missing year column", {
@@ -128,7 +129,8 @@ test_that("all plot functions handle single row", {
   expect_s3_class(reviewPie(df_single_row, Design, donut = FALSE), "ggplot")
   expect_s3_class(reviewTrend(df_single_row, Design), "ggplot")
   expect_s3_class(reviewOverlap(df_single_row, Design, Country), "ggplot")
-  expect_s3_class(reviewTable(df_single_row, Design), "gt_tbl")
+  if (requireNamespace("gt", quietly = TRUE))
+    expect_s3_class(reviewTable(df_single_row, Design), "gt_tbl")
 })
 
 skip_if_not_installed("treemapify")
@@ -158,7 +160,8 @@ test_that("all plot functions handle single category", {
   expect_s3_class(reviewPie(df_single_cat, Design), "ggplot")
   expect_s3_class(reviewTrend(df_single_cat, Design), "ggplot")
   expect_s3_class(reviewOverlap(df_single_cat, Design, Country), "ggplot")
-  expect_s3_class(reviewTable(df_single_cat, Design), "gt_tbl")
+  if (requireNamespace("gt", quietly = TRUE))
+    expect_s3_class(reviewTable(df_single_cat, Design), "gt_tbl")
 })
 
 # ============================================================================
@@ -175,7 +178,8 @@ test_that("plot functions work with factor column", {
   expect_s3_class(reviewBar(df_factor, Design), "ggplot")
   expect_s3_class(reviewWaffle(df_factor, Design), "ggplot")
   expect_s3_class(reviewPie(df_factor, Design), "ggplot")
-  expect_s3_class(reviewTable(df_factor, Design), "gt_tbl")
+  if (requireNamespace("gt", quietly = TRUE))
+    expect_s3_class(reviewTable(df_factor, Design), "gt_tbl")
 })
 
 # ============================================================================
@@ -193,7 +197,8 @@ test_that("plot functions work with quoted column name", {
   expect_s3_class(reviewPie(df_basic, "Design"), "ggplot")
   expect_s3_class(reviewTrend(df_basic, "Design"), "ggplot")
   expect_s3_class(reviewOverlap(df_basic, "Design", "Country"), "ggplot")
-  expect_s3_class(reviewTable(df_basic, "Design"), "gt_tbl")
+  if (requireNamespace("gt", quietly = TRUE))
+    expect_s3_class(reviewTable(df_basic, "Design"), "gt_tbl")
 })
 
 # ============================================================================
@@ -315,7 +320,8 @@ test_that("special characters in values do not break plots", {
   expect_s3_class(reviewBar(df_special_chars, Design), "ggplot")
   expect_s3_class(reviewWaffle(df_special_chars, Design), "ggplot")
   expect_s3_class(reviewPie(df_special_chars, Design), "ggplot")
-  expect_s3_class(reviewTable(df_special_chars, Design), "gt_tbl")
+  if (requireNamespace("gt", quietly = TRUE))
+    expect_s3_class(reviewTable(df_special_chars, Design), "gt_tbl")
 })
 
 # ============================================================================
@@ -371,7 +377,8 @@ test_that("custom study_id works across functions", {
   expect_s3_class(reviewBar(df, Design, study_id = AuthorID), "ggplot")
   expect_s3_class(reviewWaffle(df, Design, study_id = AuthorID), "ggplot")
   expect_s3_class(reviewPie(df, Design, study_id = AuthorID), "ggplot")
-  expect_s3_class(reviewTable(df, Design, study_id = AuthorID), "gt_tbl")
+  if (requireNamespace("gt", quietly = TRUE))
+    expect_s3_class(reviewTable(df, Design, study_id = AuthorID), "gt_tbl")
   expect_s3_class(reviewTrend(df, Design, study_id = AuthorID), "ggplot")
 })
 
@@ -413,7 +420,6 @@ test_that("reviewBar with base_size extremes", {
   expect_s3_class(reviewBar(df_basic, Design, base_size = 24), "ggplot")
 })
 
-skip_if_not_installed("ggfittext")
 test_that("reviewBar studlabs with custom study_id", {
   df <- data.frame(
     Author = c("Smith", "Jones", "Lee"),

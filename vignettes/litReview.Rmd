@@ -17,8 +17,8 @@ knitr::opts_chunk$set(
 has_ggalluvial <- requireNamespace("ggalluvial", quietly = TRUE)
 has_treemapify <- requireNamespace("treemapify", quietly = TRUE)
 has_maps       <- requireNamespace("maps", quietly = TRUE)
-has_ggfittext  <- requireNamespace("ggfittext", quietly = TRUE)
 has_ggupset    <- requireNamespace("ggupset", quietly = TRUE)
+has_gt         <- requireNamespace("gt", quietly = TRUE)
 ```
 
 ## Overview
@@ -56,7 +56,7 @@ reviewBar(studies, Design, fill = "#59a14f") +
 
 Set `studlabs = TRUE` to overlay the contributing study IDs on each bar:
 
-```{r bar-studlabs, fig.height = 6, eval = has_ggfittext}
+```{r bar-studlabs, fig.height = 6}
 reviewBar(studies, Design, fill = PALETTE[2], studlabs = TRUE)
 ```
 
@@ -237,7 +237,7 @@ reviewMap(studies)
 
 `reviewTable()` returns a formatted `gt` table:
 
-```{r table-design}
+```{r table-design, eval = has_gt}
 reviewTable(studies, Design)
 ```
 

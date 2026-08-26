@@ -33,15 +33,17 @@
 #'   Design = c("RCT", "Cohort", "RCT", "Case-control"),
 #'   stringsAsFactors = FALSE
 #' )
-#' reviewTable(df, Design)
-#' reviewTable(df, Design, latex = TRUE, cite = TRUE)
+#' if (requireNamespace("gt", quietly = TRUE)) {
+#'   reviewTable(df, Design)
+#'   reviewTable(df, Design, latex = TRUE, cite = TRUE)
+#' }
 #'
-#' @importFrom gt gt as_latex fmt_passthrough
 #' @export
 reviewTable <- function(data, col, sep = "\r\n", study_id = StudyID,
                         latex = FALSE, cite = FALSE, na.rm = TRUE,
                         na_label = "Not reported", na_in_percent = TRUE,
                         na_last = FALSE) {
+  rlang::check_installed("gt", reason = "to build tables with reviewTable()")
   col_sym <- rlang::ensym(col)
   id_sym <- rlang::ensym(study_id)
 
